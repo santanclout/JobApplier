@@ -125,11 +125,19 @@ def build_subject(cfg: dict, entry: dict) -> str:
 
 
 def resolve_attachments(cfg: dict, entry: dict) -> list[Path]:
-    """Per-entry attachments plus config defaults. Glob patterns supported."""
-    patterns = list(entry.get("attachments", [])) + list(cfg.get("default_attachments", []))
+    """Per-entry attachments plus config defaults. Glob patterns supported.
+
+    A per-entry CV replaces cv/master.pdf rather than being attached beside it,
+    so a tailored variant never arrives with the generic master next to it.
+    """
+    own = list(entry.get("attachments", []))
+    defaults = list(cfg.get("default_attachments", []))
+    if any(str(p).replace("\\", "/").startswith("cv/") for p in own):
+        defaults = [d for d in defaults if not str(d).startswith("cv/")]
+
     out: list[Path] = []
     seen: set[Path] = set()
-    for pattern in patterns:
+    for pattern in own + defaults:
         matches = sorted(ROOT.glob(pattern)) if any(c in pattern for c in "*?[") else [ROOT / pattern]
         for match in matches:
             resolved = match.resolve()
@@ -241,12 +249,26 @@ def main() -> int:
     ap = argparse.ArgumentParser(description="Send approved job applications.")
     ap.add_argument("--live", action="store_true", help="actually send (default is dry run)")
     ap.add_argument("--list", action="store_true", help="show queue state and exit")
+    ap.add_argument("--test-auth", action="store_true", help="log in and quit, send nothing")
     ap.add_argument("--approve", metavar="IDS", help="comma-separated ids to approve, or 'all'")
     args = ap.parse_args()
 
     cfg = load_config()
     CFG.update(cfg)
     queue = load_queue()
+
+    if args.test_auth:
+        try:
+            smtp = connect(cfg)
+        except smtplib.SMTPAuthenticationError:
+            print(f"AUTH FAILED for {cfg['gmail_user']} — code rejected")
+            return 1
+        except Exception as exc:  # noqa: BLE001
+            print(f"CONNECT FAILED: {exc}")
+            return 1
+        smtp.quit()
+        print(f"AUTH OK  {cfg['gmail_user']}  (nothing sent)")
+        return 0
 
     if args.approve:
         want = {i.strip() for i in args.approve.split(",") if i.strip()}

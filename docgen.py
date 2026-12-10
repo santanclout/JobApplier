@@ -28,7 +28,7 @@ from docx.shared import Inches, Pt, RGBColor
 ROOT = Path(__file__).resolve().parent
 
 BODY_FONT = "Calibri"
-BODY_SIZE = Pt(10.5)
+BODY_SIZE = Pt(10)
 INK = RGBColor(0x1A, 0x1A, 0x1A)
 MUTED = RGBColor(0x44, 0x44, 0x44)
 RULE = "8A8A8A"
@@ -142,15 +142,15 @@ def build_cv(source: Path, out: Path) -> Path:
 
         # H2 -> section rule
         if stripped.startswith("## "):
-            p = para(doc, before=10, after=5)
-            run(p, stripped[3:].strip(), bold=True, size=Pt(10.5),
+            p = para(doc, before=7, after=4)
+            run(p, stripped[3:].strip(), bold=True, size=Pt(10),
                 color=MUTED, all_caps=True, spacing=30)
             bottom_rule(p)
             continue
 
         # H3 -> role / project line
         if stripped.startswith("### "):
-            p = para(doc, before=5, after=1)
+            p = para(doc, before=4, after=1)
             add_rich(p, stripped[4:].strip(), size=Pt(10.5))
             for r in p.runs:
                 r.bold = True
@@ -164,7 +164,7 @@ def build_cv(source: Path, out: Path) -> Path:
 
         # bullets
         if stripped.startswith(("- ", "* ", "• ")):
-            p = para(doc, after=1.5, indent=0.22, hanging=0.16)
+            p = para(doc, after=1, indent=0.22, hanging=0.16)
             run(p, "•  ", size=BODY_SIZE, color=MUTED)
             add_rich(p, stripped[2:].strip())
             continue
@@ -233,19 +233,38 @@ def _truncate_trailing(doc) -> None:
             break
 
 
-def render(path: Path) -> Path:
+def to_pdf(docx_path: Path) -> Path | None:
+    """Convert with the installed Word engine; None if the converter is absent."""
+    try:
+        from docx2pdf import convert
+    except ImportError:
+        print("   pdf: docx2pdf not installed (pip install docx2pdf)")
+        return None
+    out = docx_path.with_suffix(".pdf")
+    try:
+        convert(str(docx_path), str(out))
+    except Exception as exc:  # noqa: BLE001 - Word COM raises broadly
+        print(f"   pdf: conversion failed — {exc}")
+        return None
+    return out if out.exists() else None
+
+
+def render(path: Path, want_pdf: bool = True) -> tuple[Path, Path | None]:
     out = path.with_suffix(".docx")
     if path.suffix.lower() == ".md":
-        return build_cv(path, out)
-    if path.suffix.lower() == ".txt":
-        return build_letter(path, out)
-    raise ValueError(f"unsupported source: {path}")
+        built = build_cv(path, out)
+    elif path.suffix.lower() == ".txt":
+        built = build_letter(path, out)
+    else:
+        raise ValueError(f"unsupported source: {path}")
+    return built, (to_pdf(built) if want_pdf else None)
 
 
 def main() -> int:
     ap = argparse.ArgumentParser(description="Render CV/letter sources to DOCX.")
     ap.add_argument("paths", nargs="*", help="source files")
     ap.add_argument("--all", action="store_true", help="render everything in cv/ and letters/")
+    ap.add_argument("--no-pdf", action="store_true", help="docx only, skip PDF export")
     args = ap.parse_args()
 
     targets: list[Path] = [Path(p) if Path(p).is_absolute() else (ROOT / p) for p in args.paths]
@@ -272,9 +291,11 @@ def main() -> int:
         if not src.exists():
             print(f"missing: {src}")
             continue
-        dest = render(src)
+        dest, pdf = render(src, want_pdf=not args.no_pdf)
         words = len(src.read_text(encoding="utf-8-sig").split())
         print(f"{src.name:<40} -> {dest.name:<40} {words} words")
+        if pdf:
+            print(f"{'':<40} -> {pdf.name}")
 
     return 0
 

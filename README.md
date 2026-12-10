@@ -19,6 +19,7 @@ Nothing sends without passing validation first, and nothing sends twice.
 - **Python 3.10 or newer** (`python --version`)
 - **pip**
 - A **Gmail account with 2-Step Verification enabled** — app passwords do not exist without it
+- **Microsoft Word** (for PDF export via its own engine) or LibreOffice
 - Git, only if you want to clone rather than download
 
 Windows, macOS and Linux all work. No other dependencies beyond one package.
@@ -42,10 +43,10 @@ python3 -m venv .venv
 source .venv/bin/activate
 ```
 
-Install the DOCX renderer and create your workspace folders:
+Install the DOCX renderer, the PDF converter and the PDF reader:
 
 ```bash
-pip install python-docx
+pip install python-docx docx2pdf pypdf
 ```
 
 ```bash
@@ -129,6 +130,13 @@ Render everything:
 python docgen.py --all
 ```
 
+Each source produces **two** files: `.docx` and `.pdf`. The PDF is exported through
+the installed Word engine, so it carries real fonts and pagination rather than a
+screenshot. `--no-pdf` skips the export.
+
+Applications attach the **PDF** versions — recruiters' systems parse them reliably —
+while the DOCX stays available for any portal that insists on an editable file.
+
 ## Send one application
 
 Add a row to `queue.json`:
@@ -158,11 +166,14 @@ python send.py --live   # sends
 ```bash
 python send.py --list             # queue state and remaining daily allowance
 python send.py                    # dry run
+python send.py --test-auth        # log in and quit, sends nothing
 python send.py --approve 2026-001 # approve by id, or --approve all
 python send.py --live             # send approved entries
-python docgen.py --all            # render every source to docx
+python docgen.py --all            # render every source to docx + pdf
 python docgen.py cv/master.md     # render one file
+python docgen.py --no-pdf         # docx only
 python parse_jd.py posting.txt    # extract address, company, role, reference
+python pdftotext.py cv/original-cv.pdf --out txt/   # read a PDF
 ```
 
 ## What the validator blocks

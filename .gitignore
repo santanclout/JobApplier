@@ -1,0 +1,20 @@
+# credentials — never commit
+config.json
+.env
+
+# send history: employer addresses, timestamps, message ids
+sent.log.jsonl
+
+# application data: which employers, which letters, which addresses
+queue.json
+letters/
+cv/
+certs/
+
+# python
+__pycache__/
+*.py[cod]
+.venv/
+
+# office lock files
+~$*

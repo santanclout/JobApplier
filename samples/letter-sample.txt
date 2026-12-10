@@ -1,0 +1,9 @@
+Re: Application — Senior Backend Engineer — Example Corp
+
+I am applying for the Senior Backend Engineer role at Example Corp. Your posting asks for someone who has owned settlement infrastructure end to end, and that has been the centre of my work for the past four years.
+
+At Sample Ltd I rebuilt the reconciliation pipeline clearing forty thousand merchant payouts a day, replacing a scheduled batch job with an event driven ledger that reconciles in seconds rather than hours. The migration I am proudest of is that ledger: two point one terabytes moved onto partitioned Postgres while the system stayed live, with shadow writes for three weeks, a comparison harness diffing every settlement, and a rollback path that would have taken eleven minutes if we ever needed it. We never used it.
+
+My certificates are attached alongside my CV. I would welcome the chance to discuss how this experience maps onto the roadmap you described.
+
+Sample Person

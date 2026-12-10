@@ -1,0 +1,14 @@
+[
+  {
+    "id": "2026-001",
+    "company": "Acme Robotics",
+    "role": "Senior Backend Engineer",
+    "to": "careers@acmerobotics.example",
+    "subject": "Application — Senior Backend Engineer — Jane Doe",
+    "body_file": "letters/2026-001-acme.txt",
+    "attachments": [
+      "cv/master.pdf"
+    ],
+    "approved": false
+  }
+]

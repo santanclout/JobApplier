@@ -1,0 +1,16 @@
+{
+  "gmail_user": "FILL_YOUR_EMAIL@gmail.com",
+  "sender_name": "FILL_YOUR_FULL_NAME",
+  "gmail_app_password": "",
+  "smtp_host": "smtp.gmail.com",
+  "smtp_port": 465,
+  "daily_cap": 15,
+  "delay_seconds": 8,
+  "dry_run": false,
+  "signature": "FILL_YOUR_FULL_NAME\nFILL_PHONE  |  FILL_LINKEDIN",
+  "default_attachments": [
+    "cv/master.docx",
+    "certs/*.pdf",
+    "certs/*.docx"
+  ]
+}

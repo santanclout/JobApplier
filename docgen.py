@@ -124,6 +124,8 @@ def build_cv(source: Path, out: Path) -> Path:
     doc = new_document(0.55)
     lines = source.read_text(encoding="utf-8-sig").splitlines()
     i = 0
+    name_seen = False
+    subtitle_done = False
 
     while i < len(lines):
         raw = lines[i]
@@ -138,6 +140,14 @@ def build_cv(source: Path, out: Path) -> Path:
         if stripped.startswith("# "):
             p = para(doc, after=2)
             run(p, stripped[2:].strip(), bold=True, size=Pt(22), spacing=20)
+            name_seen = True
+            continue
+
+        # Document label directly under the name
+        if name_seen and not subtitle_done and re.fullmatch(r"(curriculum vitae|cv|resume)", stripped, re.I):
+            p = para(doc, after=5)
+            run(p, stripped, size=Pt(8.5), color=MUTED, all_caps=True, spacing=60)
+            subtitle_done = True
             continue
 
         # H2 -> section rule

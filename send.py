@@ -228,8 +228,10 @@ def build_message(cfg: dict, entry: dict, body: str) -> EmailMessage:
 
     for path in resolve_attachments(cfg, entry):
         maintype, _, subtype = MIME.get(path.suffix.lower(), "application/octet-stream").partition("/")
+        rel = str(path.relative_to(ROOT)).replace("\\", "/")
+        shown = cfg.get("attachment_names", {}).get(rel, path.name)
         msg.add_attachment(path.read_bytes(), maintype=maintype,
-                           subtype=subtype, filename=path.name)
+                           subtype=subtype, filename=shown)
     return msg
 
 
